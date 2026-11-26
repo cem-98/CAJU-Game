@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CAJU — 8 AÑOS DE AVENTURA</title><style>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CAJU-Game</title><style>
 :root{color-scheme:dark;--bg:#120e22;--gold:#ffcf3f;--ink:#1a1030}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;background:var(--bg);color:#fff4d6;font-family:"Courier New",monospace;overflow:hidden}
-body{display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#w{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000}
-canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+html,body{margin:0;width:100%;height:100%;min-height:100%;background:var(--bg);color:#fff4d6;font-family:"Courier New",monospace;overflow:hidden}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#w{position:relative;width:min(100vw,calc(100dvh*16/9));max-height:100dvh;aspect-ratio:16/9;background:#000;flex:0 0 auto}
+canvas{width:100%;height:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.55em;text-align:center;padding:5%;overflow-y:auto;overscroll-behavior:contain;font-size:clamp(10px,2.5vw,16px)}
 #ov.dim{background:rgba(10,5,30,.74)}
 h1{font-size:2.7em;margin:0;color:var(--gold);text-shadow:.06em .06em 0 #c2185b,.12em .12em 0 var(--ink);letter-spacing:.04em}
@@ -13,11 +13,13 @@ h2{font-size:1.25em;margin:0}p{margin:0;max-width:94%;line-height:1.4;font-size:
 .b:active{transform:translateY(.15em);box-shadow:none}.lk{opacity:.4}
 .r{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}.gd{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
 .ls{background:rgba(0,0,0,.72);padding:.45em .65em;border-left:.25em solid var(--gold);text-align:left;width:46%;font-size:.82em;line-height:1.35;overflow-wrap:anywhere}
-#tc{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 14px;justify-content:space-between;pointer-events:none}
-.t #tc{display:flex}#tc>div{display:flex;gap:10px;align-items:center}
-#tc button{pointer-events:auto;touch-action:none;font:inherit;font-weight:bold;width:min(20vw,86px);height:min(20vw,86px);border-radius:50%;border:3px solid #fff;background:#c2185b;color:#fff;font-size:15px}
-#tc button[data-k=a]{background:var(--gold);color:var(--ink)}#tc #ps{width:42px;height:42px;background:#333}
-@media(orientation:landscape){#tc{top:auto;bottom:2%}#tc button{opacity:.55;width:62px;height:62px}}
+#tc{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 12px;justify-content:space-between;pointer-events:none;gap:8px}
+.t #tc{display:flex}#tc>div{display:flex;gap:8px;align-items:center}
+#tc button{pointer-events:auto;touch-action:none;font:inherit;font-weight:bold;width:min(17vw,70px);height:min(17vw,70px);border-radius:50%;border:2px solid #fff;background:#c2185b;color:#fff;font-size:clamp(11px,3vw,15px)}
+#tc button[data-k=a]{background:var(--gold);color:var(--ink)}#tc #ps{width:38px;height:38px;background:#333}
+@media(orientation:portrait){body{justify-content:center;align-items:center}#w{width:min(94vw,calc((100dvh - 112px)*16/9));}#tc{top:100%;padding:7px 2px}#tc button{width:min(15vw,60px);height:min(15vw,60px)}}
+@media(orientation:landscape){#w{width:min(100vw,calc(100dvh*16/9))}#tc{top:auto;bottom:2%;padding:0 2%}#tc button{opacity:.72;width:clamp(42px,8vh,62px);height:clamp(42px,8vh,62px)}}
+@media(max-height:420px) and (orientation:landscape){#tc button{width:42px;height:42px}#tc #ps{width:32px;height:32px}}
 </style></head><body><div id=w><canvas id=c></canvas><div id=ov></div><div id=tc><div><button data-k=l>◀</button><button data-k=r>▶</button></div><div><button id=ps>II</button><button data-k=j>SALTO</button><button data-k=a>ACCIÓN</button></div></div></div>
 <script>
 // PLAYER 2 — 8 AÑOS DE AVENTURA. Editá los colores de los personajes en SK.
@@ -119,13 +121,13 @@ if(--V.zt<=0){V.zt=100+Math.random()*120;Z.tg=30+Math.random()*(LW-60)}const dz=
 if(E.a){if(Math.abs(P.x-A.x)<26){SN.b();if(!V.ar){V.ar=1;V.co[2].h=0;say([['A','¡Guau! (Akira olfatea... ¡encontró algo!)']])}else say([['A','Akira te mira atenta. Todo bajo control.']])}
 else if(Math.abs(P.x-Z.x)<26){SN.b();if(!V.zr){V.zr=1;V.co[3].h=0;V.pl.push({x:360,y:72,w:50});say([['Z','¡Guau! (Zury descubrió un camino secreto arriba de la repisa)']])}else say([['Z','Zury mueve la cola. ¡Quiere jugar!']])}
 else{const f=[[85,'Se sientan un rato en el sofá. Nada mal.'],[195,'Una mesa, dos tazas y un montón de planes.'],[445,'La cama. Misión secundaria: dormir.']].find(q=>Math.abs(q[0]-P.x)<30);if(f)say([['',f[1]]])}}
-if(V.c>=4&&!V.e){V.e=1;chEnd('Dos humanos, dos perritas. Ahora somos cuatro.❤')}},
+if(V.c>=4&&!V.e){V.e=1;chEnd('Dos humanos, dos perritas. Ahora somos cuatro.')}},
 d(){gr('#d9b98a','#c9a574',0,GY);wd(()=>{for(let i=0;i<LW;i+=26)R(i,0,2,GY,'rgba(0,0,0,.05)');R(200,30,50,45,'#8ed0ff');R(223,30,3,45,'#fff');R(200,52,50,3,'#fff');R(0,GY,LW,30,'#7a4d2a');R(100,GY+8,90,12,'#a0425a');
 R(50,GY-18,60,18,'#3d7ea6');R(50,GY-32,60,14,'#2f6a90');R(170,GY-16,50,4,'#8a5a2b');R(174,GY-12,4,12,'#6b3a1a');R(212,GY-12,4,12,'#6b3a1a');R(410,GY-12,70,12,'#a04a6a');R(400,GY-26,10,26,'#6b3a28');R(290,110,60,5,'#6b3a28');R(300,115,3,10,'#6b3a28');R(14,GY-22,8,22,'#2f8a46');R(10,GY-28,16,10,'#2f8a46');
 if(V.zr)for(const q of V.pl.slice(1)){R(q.x,q.y,q.w,5,'#f0c05a');R(q.x,q.y,q.w,2,'#fff2a0')}cd();dog(V.A.x,GY,'a',V.A.d,tm,V.A.st);dog(V.Z.x,GY,'z',V.Z.d,tm,V.Z.st);dp(V.M,'p2');dp(P,PK)})}},
 {n:'CONTINUAR LA PARTIDA',i(){LW=480;PK='p1';P=np(20);V.M={x:5,y:GY,d:1,mv:0};V.A={x:385,d:-1,st:2};V.Z={x:407,d:-1,st:2};V.fw=[];V.h=()=>'Llegá a casa →';bn('CAPÍTULO 8: CONTINUAR LA PARTIDA');say([['','Después de un largo camino, nos esperan en casa...']])},
 u(){if(V.e){return}phys(P,[],LW);fol(V.M,P,18);if(!V.r&&P.x>250){V.r=1;SN.b()}if(V.r)for(const q of[V.A,V.Z]){const dx=P.x+(q==V.A?22:36)-q.x;if(Math.abs(dx)>4){q.x+=Math.sign(dx)*2.1;q.d=dx>0?1:-1;q.st=1}else{q.st=2;q.d=-1}}
-if(V.r&&P.x>330&&Math.abs(V.A.x-P.x)<60){V.e=1;say([['A','¡GUAU!'],['Z','¡Guau guau!'],['P2','Estamos en casa.'],['P1','Y esto no termina acá.']],()=>{ach('end');if(!S.d.includes(7)){S.d.push(7);sv()}final()})}},
+if(V.r&&P.x>330&&Math.abs(V.A.x-P.x)<60){V.e=1;say([['A','¡GUAU!'],['Z','¡Guau guau!'],['P2','Llegamos a casa.'],['P1','Y esto no termina acá.']],()=>{ach('end');if(!S.d.includes(7)){S.d.push(7);sv()}final()})}},
 d(){gr('#3b2a6b','#ff8a3d',0,GY);g.fillStyle='#ffd37a';g.beginPath();g.arc(230,126,28,0,TAU);g.fill();g.fillStyle='#5a3a7a';g.beginPath();g.moveTo(0,GY);g.lineTo(0,GY-26);g.quadraticCurveTo(110,GY-70,210,GY-26);g.lineTo(320,GY-34);g.lineTo(320,GY);g.fill();
 wd(()=>{R(0,GY,LW,H-GY,'#2a5a3a');R(0,GY,LW,3,'#1e4a2e');R(410,GY-62,80,62,'#e8d3a0');R(404,GY-74,92,14,'#a03a2a');R(440,GY-34,14,34,'#6b3a1a');R(418,GY-48,14,14,'#ffe27a');R(466,GY-48,14,14,'#ffe27a');R(480,GY-90,8,16,'#7a4a3a');
 dog(V.A.x,GY,'a',V.A.d,tm,V.A.st);dog(V.Z.x,GY,'z',V.Z.d,tm,V.Z.st);dp(V.M,'p2');dp(P,PK)});
@@ -139,7 +141,7 @@ function draw(){g.clearRect(0,0,W,H);sc.d();if(sc!=TI)hud();dlg();if(Bn&&!D){R(0
 function upd(){if(fd){fd.a+=fd.d*.04;if(fd.a>=1&&fd.d>0){fd.d=-1;const f=fd.cb;f&&f()}else if(fd&&fd.a<=0&&fd.d<0)fd=null}if(fd&&fd.d>0)return;if(T&&--T.t<=0)T=null;if(Bn&&--Bn.t<=0)Bn=null;
 if(D){D.t++;if(E.a||E.j){const L=D.l[D.i][1];if(D.t>>1<L.length)D.t=L.length*2;else{D.i++;D.t=0;if(D.i>=D.l.length){const cb=D.cb;D=null;cb&&cb()}}}return}sc.u&&sc.u()}
 let last=0,acc=0;function loop(ts){requestAnimationFrame(loop);acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){acc-=16.67;if(!paused){tm++;upd()}E={}}draw()}
-function title(){sc=TI;noise(0);paused=0;fin=0;fd=null;cur=0;V={};D=Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};ui('<h1>💖 CAJU 💖</h1><h2 style="color:black">8 AÑOS DE AVENTURA</h2><p style=" color:chocolate ; text-shadow:10px 10px 5px gray; "><i>Una historia que empezó antes de que supiéramos que estábamos jugando</i></p><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE<br>↑ / W / ESPACIO: SALTAR<br>E / ENTER / Z: ACCIÓN<br>ESC o P: PAUSAR</div><button class=b onclick="sel()">START GAME</button><div class=r><button class=b onclick="lg()">LOGROS</button><button class=b onclick="music()">MÚSICA</button><button class=b onclick="snd()">SONIDO</button></div>')}
+function title(){sc=TI;noise(0);paused=0;fin=0;fd=null;cur=0;V={};D=Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};ui('<h1>💖CAJU🎮💖</h1><h2>8 AÑOS DE AVENTURA</h2><p style="color:white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); font-size: 30px"><i>Una historia que empezó antes de que supiéramos que estábamos jugando.</i></p><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE<br>↑ / W / ESPACIO: SALTAR<br>E / ENTER / Z: ACCIÓN<br>ESC o P: PAUSAR</div><button class=b onclick="sel()">START GAME</button><div class=r><button class=b onclick="lg()">LOGROS</button><button class=b onclick="music()">MÚSICA</button><button class=b onclick="snd()">SONIDO</button></div>')}
 function returnToTitle(){paused=0;fin=0;fd=null;D=null;Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};V={};ui('');title()}
 function sel(){ac();if(!S.d.length)return go(()=>start(0));let h='<h2>ELEGÍ CAPÍTULO</h2><div class=gd>';CH.forEach((q,i)=>{h+=!i||S.d.includes(i-1)?'<button class=b onclick="go(()=>start('+i+'))">'+(i+1)+'. '+q.n+'</button>':'<button class="b lk">'+(i+1)+'. ???</button>'});ui(h+'</div><div class=r><button class=b onclick="title()">VOLVER</button><button class=b onclick="rst()">REINICIAR PARTIDA</button></div>',1)}
 function lg(){
@@ -158,7 +160,7 @@ function snd(){mu=!mu;if(!mu)noise(0);else if(cur==3&&sc==CH[3])noise(1);T={a:mu
 function music(){ac();musicOn=!musicOn;T={a:musicOn?'MÚSICA: SÍ':'MÚSICA: NO',b:'',t:90}}
 function menuFromPause(){returnToTitle()}
 function pause(){if(!sc||sc==TI||fin||fd)return;paused=!paused;paused?ui('<h1>PAUSA</h1><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE · ESPACIO: SALTAR · E: ACCIÓN</div><div class=r><button class=b onclick="pause()">CONTINUAR</button><button class=b onclick="snd()">SONIDO</button></div><div class=r><button class=b onclick="go(()=>start(cur))">REINTENTAR CAPÍTULO</button><button class=b onclick="menuFromPause()">MENÚ PRINCIPAL</button></div>',1):ui('')}
-function final(){fin=1;ui('<h1>8 AÑOS COMPLETADOS</h1><p>«No sabemos cuántas aventuras más nos esperan, pero después de las tormentas, las carpas sin estacas y los autos que no quieren arrancar, creo que ya estamos preparados para cualquier cosa».</p><p>«Gracias por compartir esta partida conmigo».</p><h2>PLAYER 1 + PLAYER 2</h2><div class=r><button class=b onclick="nw()">CONTINUAR JUNTOS</button><button class=b onclick="returnToTitle()">MENÚ PRINCIPAL</button></div>')}
+function final(){fin=1;ui('<h1>8 AÑOS COMPLETADOS</h1><p>«No sabemos cuántas aventuras más nos esperan, pero después de las tormentas, las carpas sin estacas y los autos que no quieren arrancar, creo que ya estamos preparados para cualquier cosa».</p><p>«Gracias por compartir esta partida conmigo».</p><h2>>💖PLAYER 1 + PLAYER 2>💖</h2><div class=r><button class=b onclick="nw()">CONTINUAR JUNTOS</button><button class=b onclick="returnToTitle()">MENÚ PRINCIPAL</button></div>')}
 function replayFromZero(){S={d:[],a:[]};sv();returnToTitle();ac();start(0)}
 function nw(){ui('<h1>¿QUÉ QUERÉS HACER?</h1><h2>LA AVENTURA PUEDE VOLVER A EMPEZAR</h2><div class=r><button class=b id="replayZero">REINICIAR PARTIDA</button><button class=b id="backMain">VOLVER AL MENÚ</button></div>',1);$('replayZero').addEventListener('click',()=>askRestart(()=>nw()));$('backMain').addEventListener('click',returnToTitle)}
 // ---------- entrada ----------
@@ -169,6 +171,6 @@ addEventListener('pointerdown',ac);
 document.querySelectorAll('#tc [data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>K[b.dataset.k]=0));b.oncontextmenu=e=>e.preventDefault()});
 $('ps').onclick=pause;c.onpointerdown=()=>{if(D)E.a=1};
 if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches)document.body.classList.add('t');
-const rz=()=>$('ov').style.fontSize=Math.max(10,$('w').clientWidth/40)+'px';addEventListener('resize',rz);rz();
+const rz=()=>{$('ov').style.fontSize=Math.max(10,Math.min(16,$('w').clientWidth/40,$('w').clientHeight/11.25))+'px'};addEventListener('resize',rz);addEventListener('orientationchange',()=>setTimeout(rz,120));rz();
 title();requestAnimationFrame(loop);
 </script></body></html>
