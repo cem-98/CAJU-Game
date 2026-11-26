@@ -2,10 +2,11 @@
 :root{color-scheme:dark;--bg:#120e22;--gold:#ffcf3f;--ink:#1a1030}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;width:100%;height:100%;min-height:100%;background:var(--bg);color:#fff4d6;font-family:"Courier New",monospace;overflow:hidden}
-body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#w{position:relative;width:min(100vw,calc(100dvh*16/9));max-height:100dvh;aspect-ratio:16/9;background:#000;flex:0 0 auto}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+/* El escenario conserva 16:9 y siempre entra en el espacio visible. */
+#w{position:relative;width:min(100vw,calc(100dvh*16/9));height:auto;max-width:100vw;max-height:100dvh;aspect-ratio:16/9;background:#000;flex:0 0 auto}
 canvas{width:100%;height:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
-#ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.55em;text-align:center;padding:5%;overflow-y:auto;overscroll-behavior:contain;font-size:clamp(10px,2.5vw,16px)}
+#ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.8vh,8px);text-align:center;padding:clamp(5px,2.5%,14px);overflow-y:auto;overscroll-behavior:contain;font-size:clamp(7px,2.5vw,16px);-webkit-overflow-scrolling:touch}
 #ov.dim{background:rgba(10,5,30,.74)}
 h1{font-size:2.7em;margin:0;color:var(--gold);text-shadow:.06em .06em 0 #c2185b,.12em .12em 0 var(--ink);letter-spacing:.04em}
 h2{font-size:1.25em;margin:0}p{margin:0;max-width:94%;line-height:1.4;font-size:1em}.help{max-width:96%;padding:.55em .7em;border:1px solid #ffcf3f;background:rgba(0,0,0,.55);font-size:.82em;line-height:1.55}.help strong{color:var(--gold)}
@@ -17,12 +18,39 @@ h2{font-size:1.25em;margin:0}p{margin:0;max-width:94%;line-height:1.4;font-size:
 .t #tc{display:flex}#tc>div{display:flex;gap:8px;align-items:center}
 #tc button{pointer-events:auto;touch-action:none;font:inherit;font-weight:bold;width:min(17vw,70px);height:min(17vw,70px);border-radius:50%;border:2px solid #fff;background:#c2185b;color:#fff;font-size:clamp(11px,3vw,15px)}
 #tc button[data-k=a]{background:var(--gold);color:var(--ink)}#tc #ps{width:38px;height:38px;background:#333}
-@media(orientation:portrait){body{justify-content:center;align-items:center}#w{width:min(94vw,calc((100dvh - 112px)*16/9));}#tc{top:100%;padding:7px 2px}#tc button{width:min(15vw,60px);height:min(15vw,60px)}}
-@media(orientation:landscape){#w{width:min(100vw,calc(100dvh*16/9))}#tc{top:auto;bottom:2%;padding:0 2%}#tc button{opacity:.72;width:clamp(42px,8vh,62px);height:clamp(42px,8vh,62px)}}
-@media(max-height:420px) and (orientation:landscape){#tc button{width:42px;height:42px}#tc #ps{width:32px;height:32px}}
+@media(orientation:portrait){
+ body{justify-content:center;align-items:center}
+ #w{width:min(94vw,calc((100dvh - 100px)*16/9));max-height:calc(100dvh - 100px)}
+ #tc{top:100%;padding:6px 2px;gap:5px}
+ #tc>div{gap:6px}
+ #tc button{width:clamp(38px,14vw,56px);height:clamp(38px,14vw,56px);font-size:clamp(10px,3vw,13px)}
+ #tc #ps{width:34px;height:34px}
+ #ov{justify-content:center;gap:clamp(2px,.5vh,5px);padding:2.5%}
+ #ov h1{font-size:2.1em}
+ #ov .help{font-size:.76em;line-height:1.35;padding:.35em .5em}
+ #ov .b{padding:.28em .65em;font-size:.88em}
+}
+@media(orientation:landscape){
+ #w{width:min(100vw,calc(100dvh*16/9));max-height:100dvh}
+ #tc{top:auto;bottom:2%;padding:0 2%;gap:5px}
+ #tc button{opacity:.78;width:clamp(34px,8vh,58px);height:clamp(34px,8vh,58px);font-size:clamp(9px,2.2vh,13px)}
+ #tc #ps{width:clamp(30px,6vh,38px);height:clamp(30px,6vh,38px)}
+ #ov{gap:clamp(2px,.7vh,7px);padding:2.5%}
+ #ov h1{font-size:clamp(1.8em,5vh,2.7em)}
+ #ov .help{font-size:clamp(.7em,2.1vh,.82em);line-height:1.35}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #tc button{width:34px;height:34px}#tc #ps{width:28px;height:28px}
+ #ov{gap:2px;padding:2%}
+ #ov h1{font-size:1.7em}
+ #ov .help{font-size:.68em;line-height:1.2;padding:.25em .4em}
+ #ov .b{padding:.2em .55em;font-size:.8em}
+}
+@media(max-width:360px) and (orientation:portrait){#ov{font-size:7px}#ov h1{font-size:1.9em}#ov .help{font-size:.7em}}
+
 </style></head><body><div id=w><canvas id=c></canvas><div id=ov></div><div id=tc><div><button data-k=l>◀</button><button data-k=r>▶</button></div><div><button id=ps>II</button><button data-k=j>SALTO</button><button data-k=a>ACCIÓN</button></div></div></div>
 <script>
-// PLAYER 2 — 8 AÑOS DE AVENTURA. Editá los colores de los personajes en SK.
+// CAJU — 8 AÑOS DE AVENTURA. Editá los colores de los personajes en SK.
 const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),W=320,H=180,GY=150,TAU=6.283;c.width=W*2;c.height=H*2;g.setTransform(2,0,0,2,0,0);
 const SK={p1:{h:'#3b2a1d',s:'#f1c08f',t:'#3f7bd9',p:'#2a2d4f'},p2:{h:'#7a3b1e',s:'#f6c9a0',t:'#e6467f',p:'#3a3a66',l:1},
 ak:{b:'#c98a2e',s:'#16141a'},zu:{b:'#1a1a22',e:'#34343f'}};
@@ -141,7 +169,7 @@ function draw(){g.clearRect(0,0,W,H);sc.d();if(sc!=TI)hud();dlg();if(Bn&&!D){R(0
 function upd(){if(fd){fd.a+=fd.d*.04;if(fd.a>=1&&fd.d>0){fd.d=-1;const f=fd.cb;f&&f()}else if(fd&&fd.a<=0&&fd.d<0)fd=null}if(fd&&fd.d>0)return;if(T&&--T.t<=0)T=null;if(Bn&&--Bn.t<=0)Bn=null;
 if(D){D.t++;if(E.a||E.j){const L=D.l[D.i][1];if(D.t>>1<L.length)D.t=L.length*2;else{D.i++;D.t=0;if(D.i>=D.l.length){const cb=D.cb;D=null;cb&&cb()}}}return}sc.u&&sc.u()}
 let last=0,acc=0;function loop(ts){requestAnimationFrame(loop);acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){acc-=16.67;if(!paused){tm++;upd()}E={}}draw()}
-function title(){sc=TI;noise(0);paused=0;fin=0;fd=null;cur=0;V={};D=Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};ui('<h1>💖CAJU🎮💖</h1><h2>8 AÑOS DE AVENTURA</h2><p style="color:white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5)"><i>Una historia que empezó antes de que supiéramos que estábamos jugando.</i></p><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE<br>↑ / W / ESPACIO: SALTAR<br>E / ENTER / Z: ACCIÓN<br>ESC o P: PAUSAR</div><button class=b onclick="sel()">START GAME</button><div class=r><button class=b onclick="lg()">LOGROS</button><button class=b onclick="music()">MÚSICA</button><button class=b onclick="snd()">SONIDO</button></div>')}
+function title(){sc=TI;noise(0);paused=0;fin=0;fd=null;cur=0;V={};D=Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};ui('<h1>💖CAJU🎮💖</h1><h2>8 AÑOS DE AVENTURA</h2><p style="color:white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); font-size:clamp(8px,2.5vw,14px); line-height:1.2; max-width:92%"><i>Una historia que empezó antes de que supiéramos que estábamos jugando.</i></p><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE<br>↑ / W / ESPACIO: SALTAR<br>E / ENTER / Z: ACCIÓN<br>ESC o P: PAUSAR</div><button class=b onclick="sel()">START GAME</button><div class=r><button class=b onclick="lg()">LOGROS</button><button class=b onclick="music()">MÚSICA</button><button class=b onclick="snd()">SONIDO</button></div>')}
 function returnToTitle(){paused=0;fin=0;fd=null;D=null;Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};V={};ui('');title()}
 function sel(){ac();if(!S.d.length)return go(()=>start(0));let h='<h2>ELEGÍ CAPÍTULO</h2><div class=gd>';CH.forEach((q,i)=>{h+=!i||S.d.includes(i-1)?'<button class=b onclick="go(()=>start('+i+'))">'+(i+1)+'. '+q.n+'</button>':'<button class="b lk">'+(i+1)+'. ???</button>'});ui(h+'</div><div class=r><button class=b onclick="title()">VOLVER</button><button class=b onclick="rst()">REINICIAR PARTIDA</button></div>',1)}
 function lg(){
@@ -160,7 +188,7 @@ function snd(){mu=!mu;if(!mu)noise(0);else if(cur==3&&sc==CH[3])noise(1);T={a:mu
 function music(){ac();musicOn=!musicOn;T={a:musicOn?'MÚSICA: SÍ':'MÚSICA: NO',b:'',t:90}}
 function menuFromPause(){returnToTitle()}
 function pause(){if(!sc||sc==TI||fin||fd)return;paused=!paused;paused?ui('<h1>PAUSA</h1><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE · ESPACIO: SALTAR · E: ACCIÓN</div><div class=r><button class=b onclick="pause()">CONTINUAR</button><button class=b onclick="snd()">SONIDO</button></div><div class=r><button class=b onclick="go(()=>start(cur))">REINTENTAR CAPÍTULO</button><button class=b onclick="menuFromPause()">MENÚ PRINCIPAL</button></div>',1):ui('')}
-function final(){fin=1;ui('<h1>8 AÑOS COMPLETADOS</h1><p>«No sabemos cuántas aventuras más nos esperan, pero después de las tormentas, las carpas sin estacas y los autos que no quieren arrancar, creo que ya estamos preparados para cualquier cosa».</p><p>«Gracias por compartir esta partida conmigo».</p><h2>>💖PLAYER 1 + PLAYER 2>💖</h2><div class=r><button class=b onclick="nw()">CONTINUAR JUNTOS</button><button class=b onclick="returnToTitle()">MENÚ PRINCIPAL</button></div>')}
+function final(){fin=1;ui('<h1>8 AÑOS COMPLETADOS</h1><p>«No sabemos cuántas aventuras más nos esperan, pero después de las tormentas, las carpas sin estacas y los autos que no quieren arrancar, creo que ya estamos preparados para cualquier cosa».</p><p>«Gracias por compartir esta partida conmigo».</p><h2>💖PLAYER 1 + PLAYER 2💖</h2><div class=r><button class=b onclick="nw()">CONTINUAR JUNTOS</button><button class=b onclick="returnToTitle()">MENÚ PRINCIPAL</button></div>')}
 function replayFromZero(){S={d:[],a:[]};sv();returnToTitle();ac();start(0)}
 function nw(){ui('<h1>¿QUÉ QUERÉS HACER?</h1><h2>LA AVENTURA PUEDE VOLVER A EMPEZAR</h2><div class=r><button class=b id="replayZero">REINICIAR PARTIDA</button><button class=b id="backMain">VOLVER AL MENÚ</button></div>',1);$('replayZero').addEventListener('click',()=>askRestart(()=>nw()));$('backMain').addEventListener('click',returnToTitle)}
 // ---------- entrada ----------
@@ -171,6 +199,6 @@ addEventListener('pointerdown',ac);
 document.querySelectorAll('#tc [data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>K[b.dataset.k]=0));b.oncontextmenu=e=>e.preventDefault()});
 $('ps').onclick=pause;c.onpointerdown=()=>{if(D)E.a=1};
 if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches)document.body.classList.add('t');
-const rz=()=>{$('ov').style.fontSize=Math.max(10,Math.min(16,$('w').clientWidth/40,$('w').clientHeight/11.25))+'px'};addEventListener('resize',rz);addEventListener('orientationchange',()=>setTimeout(rz,120));rz();
+const rz=()=>{const w=$('w').clientWidth,h=$('w').clientHeight;$('ov').style.fontSize=Math.max(7,Math.min(16,w/40,h/13))+'px'};addEventListener('resize',rz);addEventListener('orientationchange',()=>setTimeout(rz,180));if(window.visualViewport)visualViewport.addEventListener('resize',rz);rz();
 title();requestAnimationFrame(loop);
 </script></body></html>
