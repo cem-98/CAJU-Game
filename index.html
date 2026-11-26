@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PLAYER 2 — 8 AÑOS DE AVENTURA</title><style>
+:root{color-scheme:dark;--bg:#120e22;--gold:#ffcf3f;--ink:#1a1030}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff4d6;font-family:"Courier New",monospace;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#w{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000}
+canvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:.55em;text-align:center;padding:5%;overflow-y:auto;overscroll-behavior:contain;font-size:clamp(10px,2.5vw,16px)}
+#ov.dim{background:rgba(10,5,30,.74)}
+h1{font-size:2.7em;margin:0;color:var(--gold);text-shadow:.06em .06em 0 #c2185b,.12em .12em 0 var(--ink);letter-spacing:.04em}
+h2{font-size:1.25em;margin:0}p{margin:0;max-width:94%;line-height:1.4;font-size:1em}.help{max-width:96%;padding:.55em .7em;border:1px solid #ffcf3f;background:rgba(0,0,0,.55);font-size:.82em;line-height:1.55}.help strong{color:var(--gold)}
+.b{font:inherit;font-size:.95em;font-weight:bold;background:var(--gold);color:var(--ink);border:.18em solid #fff;padding:.35em .9em;cursor:pointer;box-shadow:0 .22em #a06a00;text-transform:uppercase}
+.b:active{transform:translateY(.15em);box-shadow:none}.lk{opacity:.4}
+.r{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}.gd{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.ls{background:rgba(0,0,0,.72);padding:.45em .65em;border-left:.25em solid var(--gold);text-align:left;width:46%;font-size:.82em;line-height:1.35;overflow-wrap:anywhere}
+#tc{display:none;position:absolute;left:0;right:0;top:100%;padding:8px 14px;justify-content:space-between;pointer-events:none}
+.t #tc{display:flex}#tc>div{display:flex;gap:10px;align-items:center}
+#tc button{pointer-events:auto;touch-action:none;font:inherit;font-weight:bold;width:min(20vw,86px);height:min(20vw,86px);border-radius:50%;border:3px solid #fff;background:#c2185b;color:#fff;font-size:15px}
+#tc button[data-k=a]{background:var(--gold);color:var(--ink)}#tc #ps{width:42px;height:42px;background:#333}
+@media(orientation:landscape){#tc{top:auto;bottom:2%}#tc button{opacity:.55;width:62px;height:62px}}
+</style></head><body><div id=w><canvas id=c></canvas><div id=ov></div><div id=tc><div><button data-k=l>◀</button><button data-k=r>▶</button></div><div><button id=ps>II</button><button data-k=j>SALTO</button><button data-k=a>ACCIÓN</button></div></div></div>
+<script>
+// PLAYER 2 — 8 AÑOS DE AVENTURA. Editá los colores de los personajes en SK.
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),W=320,H=180,GY=150,TAU=6.283;c.width=W*2;c.height=H*2;g.setTransform(2,0,0,2,0,0);
+const SK={p1:{h:'#3b2a1d',s:'#f1c08f',t:'#3f7bd9',p:'#2a2d4f'},p2:{h:'#7a3b1e',s:'#f6c9a0',t:'#e6467f',p:'#3a3a66',l:1},
+ak:{b:'#c98a2e',s:'#16141a'},zu:{b:'#1a1a22',e:'#34343f'}};
+const ID=['first','mudo','ini','surv','camp','push','team','end'];
+const ACH={first:['EL EXTRAÑO FAMILIAR','¿De dónde lo conozco?'],mudo:['PRIMERAS PALABRAS','conversación iniciada después de una eternidad'],ini:['COMIENZO DE PARTIDA','nuestra historia empezó a jugarse'],surv:['SUPERVIVENCIA','mientras uno se preocupa, la otra se ríe'],camp:['CAMPING PREMIUM','alojamiento cinco estrellas, modelo automóvil'],push:['TRACCIÓN HUMANA','cuando el motor no arranca, arranca el equipo'],team:['NUEVO EQUIPO','ahora somos cuatro'],end:['8 AÑOS COMPLETADOS','continuará...']};
+let S={d:[],a:[]};
+try{const saved=JSON.parse(localStorage.getItem('p2')||'null');if(saved&&typeof saved==='object'){S={d:Array.isArray(saved.d)?saved.d.filter(n=>Number.isInteger(n)&&n>=0&&n<8):[],a:Array.isArray(saved.a)?saved.a.filter(id=>['first','mudo','ini','surv','camp','push','team','end'].includes(id)):[]}}}catch(e){}
+const sv=()=>{try{localStorage.setItem('p2',JSON.stringify(S))}catch(e){}};
+const K={l:0,r:0,j:0,a:0};let E={},D,Bn,T,fd,sc,cur=0,V={},P,PK='p1',LW=320,cm=0,tm=0,paused=0,AC,mu=1,musicOn=1,ns,fin=0;
+const press=k=>{if(!K[k])E[k]=1;K[k]=1};
+// ---------- audio ----------
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume()}
+function bp(f,d,ty='square',v=.04,f2,music=false){if((music?!musicOn:!mu)||!AC)return;const t=AC.currentTime,o=AC.createOscillator(),n=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n);n.connect(AC.destination);o.start();o.stop(t+d)}
+const SN={j:()=>bp(300,.15,'square',.04,600),s:()=>bp(110,.04,'triangle',.04),a:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bp(f,.15),i*110)),c:()=>bp(880,.1,'square',.04,1320),b:()=>{bp(380,.1,'sawtooth',.05,220);setTimeout(()=>bp(340,.1,'sawtooth',.05,200),130)},t:()=>bp(900,.03,'square',.02)};
+function noise(on){if(ns){try{ns.stop()}catch(e){}ns=null}if(on&&AC&&mu){const n=AC.sampleRate,b=AC.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const q=AC.createGain();q.gain.value=.13;s.connect(f);f.connect(q);q.connect(AC.destination);s.start();ns=s}}
+const ML=[262,330,392,330,294,349,440,349,262,330,392,523,494,392,330,294];let ms=0;
+setInterval(()=>{ms++;if(!AC||!musicOn||paused||(sc!=TI&&cur==3))return;const n=ML[ms%16];bp(n,.18,'square',.022,undefined,true);if(ms%4==0)bp(n/4,.4,'triangle',.05,undefined,true)},230);
+// ---------- dibujo ----------
+const R=(a,b,w,h,q)=>{g.fillStyle=q;g.fillRect(Math.round(a),Math.round(b),w,h)};
+const tx=(s,a,b,q='#fff',al='left',z=8)=>{g.font='bold '+z+'px "Courier New",monospace';g.textAlign=al;g.fillStyle=q;g.fillText(s,Math.round(a),Math.round(b))};
+const gr=(a,b,y0=0,y1=H)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);g.fillStyle=q;g.fillRect(0,y0,W,y1-y0)};
+const wd=f=>{cm=Math.round(Math.max(0,Math.min(LW-W,P.x-W/2)));g.save();g.translate(-cm,0);f();g.restore()};
+function per(px,py,o,d,t,mv,m){px=Math.round(px);py=Math.round(py);const f=mv?(t>>3)&1:0;
+if(o.l)R(px-4,py-16,8,11,o.h);
+R(px-3,py-(4-f),2,4-f,o.p);R(px+1,py-(3+f),2,3+f,o.p);R(px-4,py-10,8,6,o.t);
+R(px-5,py-9-(m==1?2:0),1,4,o.s);R(px+4,py-9-(m==1?2:0),1,4,o.s);R(px-3,py-15,6,5,o.s);R(px-3,py-16,6,2,o.h);if(!o.l)R(px-4,py-16,1,3,o.h);
+const e=py-13,k='#222';if(m==1){R(px-2+d,e,2,1,k);R(px+1+d,e,2,1,k);R(px-1,py-11,3,2,'#7a1f2b')}else{R(px-2+d,e,1,2,k);R(px+1+d,e,1,2,k);if(m==2)R(px,py-11,1,1,'#7a1f2b')}}
+function dog(px,py,k,d,t,st){px=Math.round(px);py=Math.round(py);const A=k=='a',B=A?SK.ak.s:'#000',cb=A?SK.ak.b:SK.zu.b,r=(dx,dy,w,h,q)=>R(d>0?px+dx:px-dx-w,py+dy,w,h,q),wg=(t>>2)&1,f=st==1?(t>>2)&1:0,sit=st==2,hx=sit?0:4,hy=sit?-17:-14;
+if(sit){r(-5,-9,8,9,cb);r(-7,-4,4,4,cb);r(1,-9,2,9,cb);r(-9,-2-wg,4,2,cb);if(A)r(-5,-9,8,4,B);else r(1,-12,3,6,'#fff')}
+else{r(-7,-4,2,4-f,cb);r(-4,-4,2,3+f,cb);r(2,-4,2,3+f,cb);r(5,-4,2,4-f,cb);r(-8,-10,14,6,cb);if(A){r(-11,-9+wg,3,3,cb);r(-12,-8+wg,1,2,B);r(-7,-10,11,3,B)}else{r(-10,-12+wg*2,2,4,cb);r(3,-9,3,4,'#fff')}}
+r(hx,hy,6,6,cb);r(hx+5,hy+3,3,3,B);r(hx+7,hy+3,1,1,A?'#000':'#666');r(hx+3,hy+2,1,1,A?'#111':'#fff');
+if(A){r(hx+1,hy-4,2,4,cb);r(hx+4,hy-4,2,4,cb);r(hx+1,hy-4,2,1,B);r(hx+4,hy-4,2,1,B)}else r(hx,hy+1,2,5,SK.zu.e);
+if(st==1&&wg)r(hx+7,hy+6,1,2,'#e66')}
+const car=(cx,o)=>{R(cx-30,GY-14,60,10,o||'#c0392b');R(cx-18,GY-24,36,10,o||'#c0392b');R(cx-15,GY-22,13,7,'#9fd8ff');R(cx-1,GY-22,13,7,'#9fd8ff');R(cx-24,GY-6,10,6,'#111');R(cx+14,GY-6,10,6,'#111')};
+// ---------- sistema ----------
+const np=(x,y=GY)=>({x,y,vx:0,vy:0,d:1,g:1,mv:0});
+function phys(p,pl,mx){p.vx=(K.r-K.l)*1.5;if(p.vx)p.d=p.vx>0?1:-1;if(E.j&&p.g){p.vy=-6.2;p.g=0;SN.j()}p.vy+=.35;const oy=p.y;p.x+=p.vx;p.y+=p.vy;p.g=0;for(const q of pl)if(p.vy>=0&&p.x>q.x-2&&p.x<q.x+q.w+2&&oy<=q.y&&p.y>=q.y){p.y=q.y;p.vy=0;p.g=1}if(p.y>=GY){p.y=GY;p.vy=0;p.g=1}p.x=Math.max(8,Math.min(mx-8,p.x));p.mv=p.g&&p.vx?1:0;if(p.mv&&tm%16==0)SN.s()}
+function fol(q,p,off){const dx=p.x-p.d*off-q.x;q.mv=Math.abs(dx)>3?1:0;if(q.mv){q.x+=Math.sign(dx)*Math.min(Math.abs(dx),1.5);q.d=dx>0?1:-1}else q.d=p.d;q.y=GY}
+const say=(l,cb)=>{D={l,i:0,t:0,cb}},bn=(s,t=180)=>{Bn={s,t}},go=f=>{fd={a:0,d:1,cb:f}},ui=(h,dim)=>{const o=$('ov');o.innerHTML=h;o.className=dim?'dim':'';o.style.display=h?'flex':'none'};
+function ach(id){if(S.a.includes(id))return;S.a.push(id);sv();T={a:'LOGRO: '+ACH[id][0],b:ACH[id][1],t:220};SN.a()}
+function chEnd(m){say([['',m]],()=>{ach(ID[cur]);if(!S.d.includes(cur)){S.d.push(cur);sv()}if(cur==7)final();else go(()=>start(cur+1))})}
+function cu(){for(const o of V.co)if(!o.v&&!o.h&&Math.abs(P.x-o.x)<9&&Math.abs(P.y-8-o.y)<14){o.v=1;V.c++;SN.c()}}
+function cd(){for(const o of V.co)if(!o.v&&!o.h){const y=o.y+Math.sin(tm/10+o.x)*2;R(o.x-3,y-3,6,6,'#ffd23f');R(o.x-1,y-1,2,2,'#fff7b0')}}
+function dp(p,k,m){per(p.x,p.y,SK[k],p.d,tm,p.mv,m||0)}
+function start(n){cur=n;ui('');noise(0);D=Bn=null;paused=0;fin=0;sc=CH[n];V={};LW=320;cm=0;K.l=K.r=K.j=K.a=0;sc.i()}
+// ---------- escenas ----------
+const TI={d(){gr('#5b8cff','#bde3ff',0,GY);for(let i=0;i<4;i++)R(((i*110+tm*.3)%420)-50,20+i*14,40,9,'rgba(255,255,255,.8)');R(0,GY,W,H-GY,'#3f9b4d');R(0,GY,W,3,'#2e7a3c');
+dog(50,GY+10,'a',1,tm,1);dog(78,GY+10,'z',1,tm,1);per(115,GY+10,SK.p1,1,tm,1,0);per(140,GY+10,SK.p2,1,tm,1,0)}};
+const hy=(x,y,w,q)=>R(x,y,w,5,q);
+const CH=[
+{n:'EL EXTRAÑO FAMILIAR',i(){LW=700;PK='p2';P=np(30);V.M={x:12,y:GY,d:1,mv:0};V.c=0;V.co=[160,250,350,450,580].map((x,k)=>({x,y:k%2?100:128}));V.h=()=>'★ '+V.c+'/5';bn('CAPÍTULO 1: EL EXTRAÑO FAMILIAR')},
+u(){phys(P,[],LW);fol(V.M,P,18);cu();if(!V.s&&P.x>300){V.s=1;say([['P2','Ese chico... me resulta rarísimamente familiar.'],['M','¿Lo conocés?'],['P2','Sí... pero no me acuerdo de dónde.']])}if(V.s==1&&P.x>440){V.s=2;say([['','¿Por qué siento que ya lo conozco?']])}if(!V.e&&P.x>670){V.e=1;chEnd('Seguí caminando y no le di demasiada importancia... Al año siguiente, ese mismo chico empezó a venir a mi curso.')}},
+d(){gr('#e9dcb5','#cdbb8f',0,130);wd(()=>{for(let i=0;i<12;i++){const a=i*60+10;R(a,64,22,66,'#3d5e8c');R(a+2,66,18,2,'#6f93c4');R(a+10,70,1,58,'#2a4366')}for(let i=0;i<6;i++){const a=i*120+50;R(a,30,30,24,'#9bd0ff');R(a+14,30,2,24,'#fff')}R(0,130,LW,50,'#8d6a47');for(let i=0;i<LW;i+=40)R(i,130,1,50,'#6f5237');
+const bx=520;per(bx,GY,SK.p1,-1,tm,0,0);if(P.x>300){g.strokeStyle='#ffe066';for(let k=0;k<3;k++){g.beginPath();g.arc(bx,GY-10,((tm/2+k*10)%30)+4,0,TAU);g.stroke()}tx('!',bx,GY-26,'#ffe066','center',12)}
+cd();per(V.M.x,V.M.y,{h:'#5b2b6b',s:'#f3c9a6',t:'#7bd389',p:'#394b77',l:1},V.M.d,tm,V.M.mv,0);dp(P,PK)})}},
+{n:'¿SOS MUDO?',i(){V.s=0;V.m=0;V.t=0;bn('CAPÍTULO 2: ¿SOS MUDO?');say([['P2','¡Hola! ¿Cómo te va? ¿Ya sabés quién es el profe de este año?']],()=>V.s=1)},
+u(){if(V.s==1){V.m=Math.min(1,V.m+.0025);if(E.a){if(V.m<1){V.q='¡Todavía no! Esperá...';V.qt=60;V.m=Math.max(0,V.m-.1);SN.t()}else{V.s=2;say([['P2','¿SOS MUDO?']],()=>{V.s=3;V.t=0})}}}if(V.qt>0)V.qt--;if(V.s==3&&++V.t>120){V.s=4;say([['P1','No.']],()=>chEnd('Así empezó la primera conversación... después de una eternidad.'))}},
+d(){gr('#cfe3ef','#b6cfdc',0,GY);R(40,20,240,50,'#1f4d3a');R(40,20,240,2,'#8a6a3a');R(40,68,240,3,'#8a6a3a');tx('LUNES',60,45,'#dfe','left',9);R(0,GY-10,W,H,'#9a7a55');for(const x of[20,250])R(x,GY-18,36,4,'#6b4a2a');
+const lau=V.s==3,hop=V.s==1&&V.m>.5?Math.abs(Math.sin(tm/5))*5:0;per(110,GY-hop,SK.p2,1,tm,0,V.s==1&&V.m>.8?2:0);per(210+(lau&&tm%4<2?1:0),GY,SK.p1,-1,tm,0,lau?1:0);
+if(V.s==1){tx('.'.repeat(1+(tm>>4)%3),210,GY-26,'#fff','center',14);if(V.m>.8)tx('!?',110,GY-28,'#f44','center',12);R(100,100,120,6,'#000');R(101,101,118*V.m,4,V.m<1?'#ffcf3f':'#7f7');tx('PACIENCIA',160,97,'#235','center',7);if(V.m>=1&&(tm>>4)&1)tx('¡PRESIONÁ ACCIÓN!',160,118,'#c2185b','center',9);else if(V.m<1)tx('esperá la respuesta...',160,118,'#235','center',7);if(V.qt>0)tx(V.q,160,128,'#c2185b','center',8)}
+if(lau)tx('JAJAJA',210,GY-28,'#235','center',8)}},
+{n:'EL COMIENZO DE NUESTRA HISTORIA',i(){LW=640;PK='p1';P=np(30);V.c=0;V.t=0;V.pl=[{x:120,y:120,w:40},{x:220,y:95,w:40},{x:480,y:112,w:50}];V.co=[{x:140,y:108},{x:240,y:83},{x:505,y:100}];V.fr=[300,350,400].map((x,k)=>({x,k,o:[{h:'#222',s:'#e8b88a',t:'#d9a441',p:'#444'},{h:'#6a3a1a',s:'#d9a77a',t:'#5bb36b',p:'#334'},{h:'#e0c060',s:'#f2c9a0',t:'#9a5bd9',p:'#353'}][k],f:0}));V.h=()=>V.j?'★ '+V.c+'/3  Llegá a la bandera →':'Hablá con tus amigos (ACCIÓN) '+V.t+'/3';bn('CAPÍTULO 3: EL COMIENZO DE NUESTRA HISTORIA');say([['','Después de la secundaria, cada uno siguió su camino. Un día, volvimos a juntarnos con los amigos...']])},
+u(){phys(P,V.pl,LW);cu();if(V.j)fol(V.M,P,18);if(E.a){const o=V.fr.find(q=>Math.abs(q.x-P.x)<28);if(o){if(!o.f){o.f=1;V.t++}say([['',['¡Mirá quién apareció! Hacía mucho que no nos juntábamos.','Sentate, que esto recién empieza.','Ya estamos todos. Se pone interesante esto.'][o.k]]],()=>{if(V.t==3&&!V.j){V.j=1;V.M={x:Math.max(10,P.x-140),y:GY,d:1,mv:0};T={a:'JUGADOR 2 SE UNIÓ A LA PARTIDA',b:'',t:200};SN.a()}})}}
+if(V.j&&!V.e&&P.x>590){V.e=1;chEnd('Esas juntadas se fueron volviendo otra cosa... y así empezó nuestra historia como pareja.')}},
+d(){gr('#7ec8ff','#ffe9b8',0,GY);wd(()=>{for(let i=0;i<8;i++){R(i*90+30,GY-44,6,44,'#5a3a22');g.fillStyle='#2f8a46';g.fillRect(i*90+14,GY-70,38,34)}R(0,GY,LW,H-GY,'#4caf50');R(0,GY,LW,3,'#2e7a3c');for(const q of V.pl){R(q.x,q.y,q.w,5,'#7a5230');R(q.x,q.y,q.w,2,'#4caf50')}R(330,GY-10,40,3,'#8a5a2b');R(334,GY-7,3,7,'#6b3a1a');R(364,GY-7,3,7,'#6b3a1a');R(340,GY-14,4,4,'#fff');R(354,GY-14,4,4,'#ff6');
+R(600,GY-40,2,40,'#ddd');R(602,GY-40,16,10,'#ff4f8b');R(606,GY-38,3,3,'#fff');cd();for(const o of V.fr)per(o.x,GY,o.o,-1,tm,0,o.f&&(tm>>5)&1?1:0);if(V.j)dp(V.M,'p2');dp(P,PK)})}},
+{n:'LA CARPA Y EL APOCALIPSIS',i(){PK='p1';P=np(150);V.M={x:175,y:GY,d:-1,mv:0};V.T=.8;V.n=0;V.cr=-1;V.tm=0;V.fl=0;V.it=[40,80,115,200,228].map(x=>({x,s:0}));V.rain=Array.from({length:70},()=>[Math.random()*W,Math.random()*H,2+Math.random()*2]);V.h=()=>'GUARDADO '+V.n+'/5   CARPA '+Math.round(V.T*100)+'%';noise(1);bn('CAPÍTULO 4: LA CARPA Y EL APOCALIPSIS');say([['P1','¡La carpa se vuela! ¡Hay que guardar todo en el auto!'],['P2','¡JAJAJAJA!'],['P1','¡Estás loca!']],()=>bn('Quedate junto a la carpa (ACCIÓN) y llevá todo al auto →',240))},
+u(){V.tm++;phys(P,[],320);if(Math.abs(P.x-150)<34){if(K.a)V.T+=.01;if(E.a){V.T+=.08;SN.t()}}V.T-=.0018+Math.min(V.tm,2400)/2400*.0015;V.T=Math.min(1,V.T);
+if(V.T<=0){V.T=.5;V.fl=20;if(V.cr>=0){V.it[V.cr].s=0;V.cr=-1;bn('¡Se voló lo que llevabas! (sostené la carpa)',140)}SN.b()}
+V.it.forEach((o,i)=>{if(o.s==0&&V.cr<0&&Math.abs(P.x-o.x)<9){o.s=1;V.cr=i;SN.c()}});
+if(V.cr>=0&&P.x>250){V.it[V.cr].s=2;V.cr=-1;V.n++;SN.c();if(V.n==5){noise(0);chEnd('La carpa sobrevivió, nuestras cosas también... y yo no podía parar de reírme.')}}
+V.rain.forEach(r=>{r[0]-=2.2;r[1]+=r[2]*2;if(r[1]>H||r[0]<0){r[0]=Math.random()*W+40;r[1]=-4}});if(V.fl>0)V.fl--;else if(Math.random()<.004)V.fl=8},
+d(){gr('#222a38','#46506a',0,GY);if(V.fl>0)R(0,0,W,GY,'rgba(255,255,255,.35)');const w=Math.sin(tm/5)*3;for(const a of[24,296]){R(a-2+w,GY-40,4,40,'#4a3320');R(a-14+w*2,GY-64,28,28,'#1f5a35')}R(0,GY,W,H-GY,'#2d4a2c');
+const s=Math.sin(tm/4)*(1-V.T)*7;g.fillStyle='#e8892b';g.beginPath();g.moveTo(112+s,GY);g.lineTo(150+s*2.5,GY-36);g.lineTo(188+s,GY);g.fill();R(143+s,GY-14,14,14,'#8a4a10');R(120,GY-50,60,5,'#000');R(121,GY-49,58*Math.max(0,V.T),3,V.T<.3?'#f55':'#7f7');car(275);
+const col=['#3a7','#a63','#6ac','#c84','#c5a'];V.it.forEach((o,i)=>{if(o.s==0)R(o.x-5+Math.sin(tm/3+i),GY-8,10,8,col[i])});
+dp({x:175+Math.sin(tm/3)*1.5,y:GY,d:-1,mv:0},'p2',1);if((tm>>5)%3==0)tx('JAJAJA',175,GY-26,'#fff','center',8);dp(P,PK);if(V.cr>=0)R(P.x-5,P.y-26,10,8,col[V.cr]);
+for(let i=0;i<6;i++)R((tm*3+i*60)%360-20,40+i*14+Math.sin(tm/8+i)*10,3,2,'#bbb');for(const r of V.rain)R(r[0],r[1],1,5,'#9ac');R(0,0,W,H,'rgba(0,10,30,.25)')}},
+{n:'LAS ESTACAS DESAPARECIDAS',i(){PK='p1';P=np(130);V.M={x:105,y:GY,d:1,mv:0};V.s=0;V.t=0;V.u=0;V.k=0;V.b=[0,1,2,3,4].map(k=>({x:150+k*32,f:0}));V.nm=['MOCHILA','BOLSO','HELADERA','SILLAS','BOLSA DE DORMIR'];V.h=()=>V.s?'':V.u?'MISIÓN: ARMAR LA CARPA   buscadas '+V.k+'/5':'Acercate al baúl y apretá ACCIÓN';bn('CAPÍTULO 5: LAS ESTACAS DESAPARECIDAS');say([['P2','¡Llegamos! Bajemos todo y armemos la carpa.']])},
+u(){V.t++;if(V.s==0){phys(P,[],320);fol(V.M,P,18);if(E.a){if(!V.u){if(P.x<110){V.u=1;SN.c();T={a:'NUEVA MISIÓN',b:'ARMAR LA CARPA',t:150}}}else{const i=V.b.findIndex(o=>Math.abs(o.x-P.x)<16);if(i>=0&&!V.b[i].f){V.b[i].f=1;V.k++;say([['',V.nm[i]+': ...no hay estacas.']],()=>{if(V.k==5){V.s=1;V.t=0;SN.b()}})}}}}
+else if(V.s==1&&V.t==150)say([['P1','Nada. No están.'],['P2','Bueno... ¡dormimos en el auto!']],()=>{V.s=2;V.t=0});else if(V.s==2&&V.t==220)chEnd('Camping premium: alojamiento cinco estrellas, modelo automóvil.')},
+d(){if(V.s==2){gr('#07071c','#1b1b48',0,GY);for(let i=0;i<30;i++)R((i*73)%W,(i*37)%90,1,1,'#fff');R(0,GY,W,H-GY,'#1c2b1c');car(160,'#8a2a20');R(145,GY-22,13,7,'#ffe9a0');R(159,GY-22,13,7,'#ffe9a0');R(149,GY-21,5,5,SK.p1.s);R(163,GY-21,5,5,SK.p2.s);R(163,GY-22,5,2,SK.p2.h);R(149,GY-22,5,2,SK.p1.h);R(235,GY-8,34,8,'#e8892b');tx('?',252,GY-12,'#fff','center',8);tx('Z',185,GY-30-(tm%60)/4,'#fff','left',8);tx('z',195,GY-38-(tm%60)/4,'#bbf','left',7);return}
+gr('#8ed0ff','#e9f7ff',0,GY);R(0,GY,W,H-GY,'#6bbf5a');R(0,GY,W,3,'#4a9a3e');R(0,GY-40,W,1,'#9bd');car(50);R(72,GY-14,12,12,'#8a1f15');R(60,GY-24,0,0,0);
+if(V.u)V.b.forEach((o,i)=>{R(o.x-6,GY-9,12,9,o.f?'#777':['#3a7','#a63','#6ac','#c84','#c5a'][i]);if(o.f)tx('x',o.x,GY-1,'#fff','center',8)});
+if(V.s==0){dp(V.M,'p2');dp(P,PK)}
+if(V.s==1&&V.t>20){const q=(tm>>3)&1;R(0,0,W,H,'#0000a8');tx('ERROR 404',160,50,'#fff','center',16);tx('ESTACAS NO ENCONTRADAS',160,76,q?'#ff0':'#fff','center',12);tx('buscado en: mochila, bolso, heladera,',160,100,'#aaf','center',8);tx('sillas, bolsa de dormir... y el auto',160,111,'#aaf','center',8);tx('NO SE PUEDE ARMAR LA CARPA',160,134,'#f88','center',9)}}},
+{n:'EL AUTO NO QUIERE COOPERAR',i(){V.p=0;V.e=0;V.ms=[[60,'«Otra vez el auto...»'],[260,'«¡Un empujón más!»'],[480,'Gimnasio gratis, cortesía del auto'],[700,'«Ya falta poco para casa»']];V.h=()=>Math.floor(V.p/9)+'% DEL CAMINO';bn('CAPÍTULO 6: EL AUTO NO QUIERE COOPERAR');say([['P2','El auto se quedó. Otra vez.'],['P1','Toca empujar. ¡Apretá ACCIÓN (o ▶) sin parar!']])},
+u(){if(K.a||K.r||E.a||E.r){V.e=Math.min(1,V.e+.1);if(tm%8==0)SN.t()}V.e=Math.max(0,V.e-.003);V.sp=V.e*1.6;V.p+=V.sp;V.ms.forEach(m=>{if(!m.d&&V.p>m[0]){m.d=1;bn(m[1],150)}});if(!V.x&&V.p>=900){V.x=1;chEnd('Y así, una vez más, el equipo llegó a casa empujando.')}},
+d(){gr('#3a2a6a','#ff9a5a',0,GY);for(let k=0;k<10;k++){const sx=k*90-V.p*.4,hh=36+(k%3)*14;R(sx,GY-hh,60,hh,'#2a2448');for(let j=0;j<3;j++)R(sx+8+j*18,GY-hh+8,6,6,'#ffd27a')}R(0,GY,W,H-GY,'#4a4a55');for(let i=0;i<12;i++)R(((i*40-V.p)%480+480)%480-40,GY+14,20,2,'#ddd');
+for(let k=0;k<9;k++){const sx=150+k*150+100-V.p;if(sx>-10&&sx<340){R(sx,GY-44,2,44,'#222');R(sx-4,GY-46,10,3,'#ffe27a')}}
+const hx=300+900-V.p;R(hx-30,GY-44,60,44,'#e8d3a0');R(hx-34,GY-52,68,10,'#a03a2a');R(hx-6,GY-24,12,24,'#6b3a1a');R(hx+14,GY-34,10,10,'#9fd8ff');
+car(160);const m=V.sp>.1?1:0;per(128,GY,SK.p1,1,tm,m,V.e>.7?1:0);per(112,GY,SK.p2,1,tm,m,1);
+R(80,164,160,8,'#000');R(81,165,158*V.e,6,V.e>.6?'#7f7':V.e>.25?'#ffcf3f':'#f55');tx('ESFUERZO',160,162,'#fff','center',7)}},
+{n:'NUESTRA VIDA, NUESTRO HOGAR',i(){LW=520;PK='p1';P=np(60);V.M={x:40,y:GY,d:1,mv:0};V.A={x:30,y:GY,d:1,st:2};V.Z={x:90,y:GY,d:1,st:2,tg:200};V.zt=60;V.c=0;V.pl=[{x:290,y:110,w:60}];V.co=[{x:150,y:140},{x:320,y:100},{x:470,y:140,h:1},{x:385,y:62,h:1}];V.h=()=>'★ '+V.c+'/4';bn('CAPÍTULO 7: NUESTRA VIDA, NUESTRO HOGAR');say([['','Nuestra casa. Hablá con Akira y Zury (ACCIÓN) para encontrar todo.']])},
+u(){phys(P,V.pl,LW);fol(V.M,P,18);cu();const A=V.A,Z=V.Z,da=P.x-P.d*26-A.x;if(Math.abs(da)>4){A.x+=Math.sign(da)*Math.min(Math.abs(da),P.mv?1.7:1.2);A.d=da>0?1:-1;A.st=1}else A.st=2;
+if(--V.zt<=0){V.zt=100+Math.random()*120;Z.tg=30+Math.random()*(LW-60)}const dz=Z.tg-Z.x;if(Math.abs(dz)>3){Z.x+=Math.sign(dz)*1.4;Z.d=dz>0?1:-1;Z.st=1}else Z.st=2;
+if(E.a){if(Math.abs(P.x-A.x)<26){SN.b();if(!V.ar){V.ar=1;V.co[2].h=0;say([['A','¡Guau! (Akira olfatea... ¡encontró algo!)']])}else say([['A','Akira te mira atenta. Todo bajo control.']])}
+else if(Math.abs(P.x-Z.x)<26){SN.b();if(!V.zr){V.zr=1;V.co[3].h=0;V.pl.push({x:360,y:72,w:50});say([['Z','¡Guau! (Zury descubrió un camino secreto arriba de la repisa)']])}else say([['Z','Zury mueve la cola. ¡Quiere jugar!']])}
+else{const f=[[85,'Se sientan un rato en el sofá. Nada mal.'],[195,'Una mesa, dos tazas y un montón de planes.'],[445,'La cama. Misión secundaria: dormir.']].find(q=>Math.abs(q[0]-P.x)<30);if(f)say([['',f[1]]])}}
+if(V.c>=4&&!V.e){V.e=1;chEnd('Dos humanos, dos perritas. Ahora somos cuatro.❤')}},
+d(){gr('#d9b98a','#c9a574',0,GY);wd(()=>{for(let i=0;i<LW;i+=26)R(i,0,2,GY,'rgba(0,0,0,.05)');R(200,30,50,45,'#8ed0ff');R(223,30,3,45,'#fff');R(200,52,50,3,'#fff');R(0,GY,LW,30,'#7a4d2a');R(100,GY+8,90,12,'#a0425a');
+R(50,GY-18,60,18,'#3d7ea6');R(50,GY-32,60,14,'#2f6a90');R(170,GY-16,50,4,'#8a5a2b');R(174,GY-12,4,12,'#6b3a1a');R(212,GY-12,4,12,'#6b3a1a');R(410,GY-12,70,12,'#a04a6a');R(400,GY-26,10,26,'#6b3a28');R(290,110,60,5,'#6b3a28');R(300,115,3,10,'#6b3a28');R(14,GY-22,8,22,'#2f8a46');R(10,GY-28,16,10,'#2f8a46');
+if(V.zr)for(const q of V.pl.slice(1)){R(q.x,q.y,q.w,5,'#f0c05a');R(q.x,q.y,q.w,2,'#fff2a0')}cd();dog(V.A.x,GY,'a',V.A.d,tm,V.A.st);dog(V.Z.x,GY,'z',V.Z.d,tm,V.Z.st);dp(V.M,'p2');dp(P,PK)})}},
+{n:'CONTINUAR LA PARTIDA',i(){LW=480;PK='p1';P=np(20);V.M={x:5,y:GY,d:1,mv:0};V.A={x:385,d:-1,st:2};V.Z={x:407,d:-1,st:2};V.fw=[];V.h=()=>'Llegá a casa →';bn('CAPÍTULO 8: CONTINUAR LA PARTIDA');say([['','Después de un largo camino, nos esperan en casa...']])},
+u(){if(V.e){return}phys(P,[],LW);fol(V.M,P,18);if(!V.r&&P.x>250){V.r=1;SN.b()}if(V.r)for(const q of[V.A,V.Z]){const dx=P.x+(q==V.A?22:36)-q.x;if(Math.abs(dx)>4){q.x+=Math.sign(dx)*2.1;q.d=dx>0?1:-1;q.st=1}else{q.st=2;q.d=-1}}
+if(V.r&&P.x>330&&Math.abs(V.A.x-P.x)<60){V.e=1;say([['A','¡GUAU!'],['Z','¡Guau guau!'],['P2','Estamos en casa.'],['P1','Y esto no termina acá.']],()=>{ach('end');if(!S.d.includes(7)){S.d.push(7);sv()}final()})}},
+d(){gr('#3b2a6b','#ff8a3d',0,GY);g.fillStyle='#ffd37a';g.beginPath();g.arc(230,126,28,0,TAU);g.fill();g.fillStyle='#5a3a7a';g.beginPath();g.moveTo(0,GY);g.lineTo(0,GY-26);g.quadraticCurveTo(110,GY-70,210,GY-26);g.lineTo(320,GY-34);g.lineTo(320,GY);g.fill();
+wd(()=>{R(0,GY,LW,H-GY,'#2a5a3a');R(0,GY,LW,3,'#1e4a2e');R(410,GY-62,80,62,'#e8d3a0');R(404,GY-74,92,14,'#a03a2a');R(440,GY-34,14,34,'#6b3a1a');R(418,GY-48,14,14,'#ffe27a');R(466,GY-48,14,14,'#ffe27a');R(480,GY-90,8,16,'#7a4a3a');
+dog(V.A.x,GY,'a',V.A.d,tm,V.A.st);dog(V.Z.x,GY,'z',V.Z.d,tm,V.Z.st);dp(V.M,'p2');dp(P,PK)});
+if(fin){if(tm%28==0){const bx=40+Math.random()*240,by=25+Math.random()*60,q=['#ff4f8b','#ffcf3f','#7fe0ff'][tm%3];for(let i=0;i<16;i++)V.fw.push({x:bx,y:by,vx:Math.cos(i*.39)*1.3,vy:Math.sin(i*.39)*1.3,l:55,q})}V.fw=V.fw.filter(p=>p.l>0);for(const p of V.fw){p.x+=p.vx;p.y+=p.vy+(55-p.l)*.01;p.l--;R(p.x,p.y,2,2,p.q)}}}}
+];
+// ---------- interfaz ----------
+function hud(){for(let i=0;i<8;i++)R(214+i*10,4,8,5,S.d.includes(i)?'#ffcf3f':i==cur?'#fff':'#443a66');tx('CAP '+(cur+1)+'/8',4,10);if(V.h)tx(V.h(),4,21,'#ffcf3f',"left",7);tx('A/D o ←/→ MOVER  •  ESPACIO SALTAR  •  E ACCIÓN',316,20,'#fff','right',5)}
+function dlg(){if(!D)return;const[n,s]=D.l[D.i],q={P1:'#6fa8ff',P2:'#ff7fb0',M:'#c9a0ff',A:'#ffb84d',Z:'#9fe0ff'}[n]||'#ffcf3f',nm={P1:'JUGADOR 1',P2:'JUGADOR 2',M:'MELINA',A:'AKIRA',Z:'ZURY'}[n]||'';
+R(8,122,304,54,'#fff');R(10,124,300,50,'#14102a');tx(nm,16,134,q);const w=s.slice(0,D.t>>1).split(' ');let ln='',y=147;for(const x of w){if(g.measureText(ln+x).width>286){tx(ln,16,y);ln='';y+=10}ln+=x+' '}tx(ln,16,y);if(D.t>>1>=s.length&&(tm>>4)&1)tx('▼',298,170,'#ffcf3f')}
+function draw(){g.clearRect(0,0,W,H);sc.d();if(sc!=TI)hud();dlg();if(Bn&&!D){R(0,30,W,14,'rgba(0,0,0,.6)');tx(Bn.s,160,41,'#ffcf3f','center')}if(T){R(24,48,272,26,'#14102a');R(24,48,272,1,'#ffcf3f');tx(T.a,160,59,'#ffcf3f','center');tx(T.b,160,69,'#fff','center',7)}if(fd)R(0,0,W,H,'rgba(0,0,0,'+Math.min(1,fd.a)+')')}
+function upd(){if(fd){fd.a+=fd.d*.04;if(fd.a>=1&&fd.d>0){fd.d=-1;const f=fd.cb;f&&f()}else if(fd&&fd.a<=0&&fd.d<0)fd=null}if(fd&&fd.d>0)return;if(T&&--T.t<=0)T=null;if(Bn&&--Bn.t<=0)Bn=null;
+if(D){D.t++;if(E.a||E.j){const L=D.l[D.i][1];if(D.t>>1<L.length)D.t=L.length*2;else{D.i++;D.t=0;if(D.i>=D.l.length){const cb=D.cb;D=null;cb&&cb()}}}return}sc.u&&sc.u()}
+let last=0,acc=0;function loop(ts){requestAnimationFrame(loop);acc+=Math.min(ts-last,100);last=ts;while(acc>=16.67){acc-=16.67;if(!paused){tm++;upd()}E={}}draw()}
+function title(){sc=TI;noise(0);paused=0;fin=0;fd=null;cur=0;V={};D=Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};ui('<h1>💖 CAJU 💖</h1><h2 style="color:black">8 AÑOS DE AVENTURA</h2><p style="; font-size: 30px; color:chocolate ; text-shadow:10px 10px 5px gray; "><i>Una historia que empezó antes de que supiéramos que estábamos jugando</i></p><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE<br>↑ / W / ESPACIO: SALTAR<br>E / ENTER / Z: ACCIÓN<br>ESC o P: PAUSAR</div><button class=b onclick="sel()">START GAME</button><div class=r><button class=b onclick="lg()">LOGROS</button><button class=b onclick="music()">MÚSICA</button><button class=b onclick="snd()">SONIDO</button></div>')}
+function returnToTitle(){paused=0;fin=0;fd=null;D=null;Bn=null;T=null;K.l=K.r=K.j=K.a=0;E={};V={};ui('');title()}
+function sel(){ac();if(!S.d.length)return go(()=>start(0));let h='<h2>ELEGÍ CAPÍTULO</h2><div class=gd>';CH.forEach((q,i)=>{h+=!i||S.d.includes(i-1)?'<button class=b onclick="go(()=>start('+i+'))">'+(i+1)+'. '+q.n+'</button>':'<button class="b lk">'+(i+1)+'. ???</button>'});ui(h+'</div><div class=r><button class=b onclick="title()">VOLVER</button><button class=b onclick="rst()">REINICIAR PARTIDA</button></div>',1)}
+function lg(){
+if(!S||!Array.isArray(S.a))S={d:[],a:[]};
+const unlocked=new Set(S.a.filter(id=>ID.includes(id)));
+let h='<h2>LOGROS '+unlocked.size+'/8</h2><div class=gd>';
+ID.forEach(id=>{const data=ACH[id];if(!data)return;h+=unlocked.has(id)?'<div class=ls>🏆 '+data[0]+'<br><small>'+data[1]+'</small></div>':'<div class=ls>🔒 ???</div>'});
+ui(h+'</div><button class=b onclick="returnToTitle()">VOLVER</button>',1)
+}
+let restartBack=null;
+function askRestart(back){restartBack=back;ui('<h2>¿Borrar todo el progreso?</h2><p>Se eliminarán los capítulos completados y los logros.</p><div class=r><button class=b id="confirmReset">SÍ, BORRAR</button><button class=b id="cancelReset">NO</button></div>',1);$('confirmReset').addEventListener('click',confirmRestart);$('cancelReset').addEventListener('click',cancelRestart)}
+function confirmRestart(){S={d:[],a:[]};sv();restartBack=null;returnToTitle();ac();start(0)}
+function cancelRestart(){const back=restartBack;restartBack=null;if(back)back();else returnToTitle()}
+function rst(){askRestart(()=>sel())}
+function snd(){mu=!mu;if(!mu)noise(0);else if(cur==3&&sc==CH[3])noise(1);T={a:mu?'SONIDO: SÍ':'SONIDO: NO',b:'',t:90}}
+function music(){ac();musicOn=!musicOn;T={a:musicOn?'MÚSICA: SÍ':'MÚSICA: NO',b:'',t:90}}
+function menuFromPause(){returnToTitle()}
+function pause(){if(!sc||sc==TI||fin||fd)return;paused=!paused;paused?ui('<h1>PAUSA</h1><div class=help><strong>CONTROLES</strong><br>← / → o A / D: MOVERSE · ESPACIO: SALTAR · E: ACCIÓN</div><div class=r><button class=b onclick="pause()">CONTINUAR</button><button class=b onclick="snd()">SONIDO</button></div><div class=r><button class=b onclick="go(()=>start(cur))">REINTENTAR CAPÍTULO</button><button class=b onclick="menuFromPause()">MENÚ PRINCIPAL</button></div>',1):ui('')}
+function final(){fin=1;ui('<h1>8 AÑOS COMPLETADOS</h1><p>«No sabemos cuántas aventuras más nos esperan, pero después de las tormentas, las carpas sin estacas y los autos que no quieren arrancar, creo que ya estamos preparados para cualquier cosa».</p><p>«Gracias por compartir esta partida conmigo».</p><h2>PLAYER 1 + PLAYER 2</h2><div class=r><button class=b onclick="nw()">CONTINUAR JUNTOS</button><button class=b onclick="returnToTitle()">MENÚ PRINCIPAL</button></div>')}
+function replayFromZero(){S={d:[],a:[]};sv();returnToTitle();ac();start(0)}
+function nw(){ui('<h1>¿QUÉ QUERÉS HACER?</h1><h2>LA AVENTURA PUEDE VOLVER A EMPEZAR</h2><div class=r><button class=b id="replayZero">REINICIAR PARTIDA</button><button class=b id="backMain">VOLVER AL MENÚ</button></div>',1);$('replayZero').addEventListener('click',()=>askRestart(()=>nw()));$('backMain').addEventListener('click',returnToTitle)}
+// ---------- entrada ----------
+const km={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'j',w:'j',W:'j',' ':'j',e:'a',E:'a',Enter:'a',z:'a',Z:'a'};
+addEventListener('keydown',e=>{ac();if(e.key=='Escape'||e.key=='p'||e.key=='P'){e.preventDefault();pause();return}const k=km[e.key];if(k){press(k);e.preventDefault()}});
+addEventListener('keyup',e=>{const k=km[e.key];if(k)K[k]=0});
+addEventListener('pointerdown',ac);
+document.querySelectorAll('#tc [data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>K[b.dataset.k]=0));b.oncontextmenu=e=>e.preventDefault()});
+$('ps').onclick=pause;c.onpointerdown=()=>{if(D)E.a=1};
+if('ontouchstart' in window||matchMedia('(pointer:coarse)').matches)document.body.classList.add('t');
+const rz=()=>$('ov').style.fontSize=Math.max(10,$('w').clientWidth/40)+'px';addEventListener('resize',rz);rz();
+title();requestAnimationFrame(loop);
+</script></body></html>
